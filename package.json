@@ -1,0 +1,9 @@
+{
+  "name": "firebreak",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Firebreak — QA & test automation consultancy site with a serverless contact form.",
+  "engines": {
+    "node": ">=18"
+  }
+}
