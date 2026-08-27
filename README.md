@@ -59,6 +59,27 @@ vercel dev
 Copy `.env.example` to `.env` and fill in real values first — `vercel dev`
 reads it automatically.
 
+## Tests
+
+```bash
+npm install                       # once — installs @playwright/test
+npx playwright install chromium   # once — installs the browser binary
+npm test                          # headless run
+npm run test:ui                   # interactive UI mode
+```
+
+Tests spin up a small dependency-free static server (`scripts/static-server.mjs`)
+and exercise the real page in a real browser. `/api/contact` is intentionally
+**mocked** with `page.route()` in every test rather than hit for real: the
+live endpoint sends actual email through Resend and is rate-limited (5
+requests / 10 min per IP), so a test suite that hit it for real would either
+spam an inbox or start failing on limits that have nothing to do with what's
+under test. This means the tests verify the frontend's behavior (validation,
+request payloads, success/error/rate-limit UI states, the honeypot field)
+but not that Resend itself is correctly configured — that's still a manual
+check via the **Deploy steps → 4. Test it** section above, done once after a
+real deploy, not on every test run.
+
 ## Later: sending from your own domain
 
 Once you own a domain, verify it in Resend (**Domains** → **Add Domain**)
