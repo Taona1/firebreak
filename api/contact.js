@@ -1,8 +1,54 @@
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// In-memory, per-instance rate limit. Serverless instances are ephemeral and
+// requests can land on different instances, so this isn't a hard global cap —
+// but it stops rapid-fire abuse from the same client hitting a warm instance,
+// which is the realistic threat for a low-traffic contact form. A durable
+// store (e.g. Upstash Redis) would be the upgrade if this ever needs to be
+// bulletproof.
+const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
+const RATE_LIMIT_MAX = 5;
+const hits = globalThis.__firebreakRateLimit || (globalThis.__firebreakRateLimit = new Map());
+
+function getClientIp(req) {
+  const fwd = req.headers['x-forwarded-for'];
+  if (typeof fwd === 'string' && fwd.length) return fwd.split(',')[0].trim();
+  return (req.socket && req.socket.remoteAddress) || 'unknown';
+}
+
+function checkRateLimit(ip) {
+  const now = Date.now();
+
+  // Bound memory on a long-lived warm instance instead of growing forever.
+  if (hits.size > 1000) {
+    for (const [key, entry] of hits) {
+      if (now - entry.start > RATE_LIMIT_WINDOW_MS) hits.delete(key);
+    }
+  }
+
+  const entry = hits.get(ip);
+  if (!entry || now - entry.start > RATE_LIMIT_WINDOW_MS) {
+    hits.set(ip, { start: now, count: 1 });
+    return { limited: false };
+  }
+
+  entry.count += 1;
+  if (entry.count > RATE_LIMIT_MAX) {
+    return { limited: true, retryAfterSec: Math.ceil((entry.start + RATE_LIMIT_WINDOW_MS - now) / 1000) };
+  }
+  return { limited: false };
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });
+    return;
+  }
+
+  const rl = checkRateLimit(getClientIp(req));
+  if (rl.limited) {
+    res.setHeader('Retry-After', String(rl.retryAfterSec));
+    res.status(429).json({ error: 'Too many requests. Please try again shortly.' });
     return;
   }
 
