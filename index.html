@@ -17,7 +17,6 @@
     --ink-soft: #635c4e;
     --ember: #a83a1b;
     --ember-ink: #7d2a13;
-    --ember-soft: #ecd9cd;
     --green: #3f6b4a;
     --green-soft: #dde5d9;
     --rule: #c9c4b5;
@@ -27,7 +26,7 @@
     :root {
       --paper: #17140f; --paper-deep: #0f0d0a; --paper-raised: #211c15;
       --ink: #ede8dc; --ink-soft: #b0a791;
-      --ember: #e2703c; --ember-ink: #f5a26e; --ember-soft: #382418;
+      --ember: #e2703c; --ember-ink: #f5a26e;
       --green: #6fa37d; --green-soft: #1c2a20;
       --rule: #37312780;
       --shadow: 0 1px 2px rgba(0,0,0,0.35), 0 14px 34px -18px rgba(0,0,0,0.6);
@@ -149,7 +148,7 @@
   .process { display: grid; gap: 0; margin-top: 2.2rem; }
   .step { display: grid; grid-template-columns: 64px 1fr; gap: 1.3rem; padding: 1.5rem 0; border-bottom: 1px dashed var(--rule); }
   .step:last-child { border-bottom: none; }
-  .step .n { font-family: Bahnschrift, "Arial Narrow", sans-serif; font-size: 2rem; color: var(--ember-soft); }
+  .step .n { font-family: Bahnschrift, "Arial Narrow", sans-serif; font-size: 2rem; color: color-mix(in srgb, var(--ember) 70%, var(--paper)); }
   .step h3 { text-transform: none; font-size: 1.15rem; font-family: Seravek, "Segoe UI", sans-serif; font-weight: 700; letter-spacing: 0; margin-bottom: 0.35rem; }
   .step p { margin: 0; color: var(--ink-soft); font-size: 0.95rem; max-width: 58ch; }
   .step-link {
