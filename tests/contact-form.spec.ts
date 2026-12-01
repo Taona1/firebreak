@@ -38,7 +38,7 @@ test.describe('Contact form submission', () => {
 
     await page.goto('/#contact');
     await fillValidForm(page);
-    await page.getByLabel('Interested in').selectOption('Suite — $3,500');
+    await page.getByLabel('Interested in').selectOption('Suite — R18,000');
     await page.getByRole('button', { name: 'Send inquiry' }).click();
 
     await expect(page.locator('#cf-status')).toContainText('Sent');
@@ -48,7 +48,7 @@ test.describe('Contact form submission', () => {
     expect(sentBody).toMatchObject({
       name: 'Ada Lovelace',
       email: 'ada@example.com',
-      package: 'Suite — $3,500',
+      package: 'Suite — R18,000',
       message: 'Checkout fails silently on retry.',
       company: '',
     });
