@@ -91,7 +91,7 @@ export default async function handler(req, res) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: 'Firebreak <onboarding@resend.dev>',
+        from: 'Firebreak <hello@firebreakqa.co.za>',
         to: [toEmail],
         reply_to: email,
         subject: `Firebreak inquiry — ${pkg || 'Not sure yet'}`,
